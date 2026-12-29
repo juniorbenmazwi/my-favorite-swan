@@ -2,7 +2,7 @@
 // 1. PASTE YOUR SUPABASE CREDENTIALS HERE
 // ============================================================
 const SUPABASE_URL =
-" ";
+"https://izhimwluuuwofnehktaf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_DcmU1cetC75AedytASZRgw_QBgl6fAO";
 
 // Optional (only needed later if you deploy the background Push Edge Function):
