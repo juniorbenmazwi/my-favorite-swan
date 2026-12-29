@@ -1,0 +1,246 @@
+:root {
+  --bg: #eef7f1;
+  --surface: #ffffff;
+  --surface-soft: #f5fbf7;
+  --border: #cde3d5;
+  --green: #1e6b43;
+  --green-mid: #3a8d60;
+  --green-dark: #123823;
+  --muted: #52705f;
+  --spicy: #b83254;
+  --spicy-soft: #fdf0f4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(circle at top, #f7fcf9 0%, var(--bg) 60%, #d7ecdf 100%);
+  color: var(--green-dark);
+  min-height: 100vh;
+  padding-bottom: 86px;
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.brand h1 { font-size: 1.15rem; color: var(--green); }
+.brand small { color: var(--muted); font-size: 0.78rem; display: block; }
+
+.peace-banner {
+  background: linear-gradient(135deg, #16492e, #2b7a4f);
+  color: #fff;
+  padding: 16px 18px;
+  text-align: center;
+  display: none;
+}
+.peace-banner.active { display: block; }
+
+.container { max-width: 780px; margin: 18px auto; padding: 0 14px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 26px rgba(18, 56, 35, 0.06);
+}
+
+.card h2 { font-size: 1.2rem; color: var(--green); margin-bottom: 10px; }
+.card h3 { font-size: 1rem; margin-bottom: 8px; }
+.muted { color: var(--muted); font-size: 0.88rem; }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+input, textarea, select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--green-dark);
+  font-size: 0.94rem;
+  font-family: inherit;
+  margin-bottom: 10px;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--green); background: #fff; }
+
+.btn {
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 11px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn.soft { background: var(--surface-soft); color: var(--green); border: 1px solid var(--border); }
+.btn.spicy { background: var(--spicy); }
+.btn.full { width: 100%; }
+
+.pill {
+  display: inline-block;
+  background: var(--bg);
+  color: var(--green);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+/* Touch Pad */
+.touch-pad {
+  background: radial-gradient(circle, #2a8554 0%, #164f31 100%);
+  color: #fff;
+  border-radius: 22px;
+  padding: 34px 18px;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.touch-pad.holding {
+  transform: scale(0.98);
+  box-shadow: 0 0 0 10px rgba(58, 141, 96, 0.28);
+}
+.touch-pad.both-holding {
+  background: radial-gradient(circle, #ff6b93 0%, #c93860 100%);
+  box-shadow: 0 0 36px rgba(201, 56, 96, 0.55);
+}
+
+/* Same Sky */
+.sky-box {
+  border-radius: 14px;
+  padding: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #1b4f72, #2e86c1);
+}
+.sky-box.night { background: linear-gradient(135deg, #0f172a, #1e293b); }
+.sky-box.sunset { background: linear-gradient(135deg, #7b2cbf, #e07a5f); }
+
+/* Games Hub */
+.game-tile {
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+.game-tile:hover { border-color: var(--green); background: #fff; }
+.game-tile.spicy-tile { background: var(--spicy-soft); border-color: #f0bfd0; }
+
+.code-badge {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--green);
+  background: var(--bg);
+  border: 2px dashed var(--green-mid);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+  margin: 12px 0;
+}
+
+/* Blurred Guess Picture */
+.blur-frame {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #102418;
+  margin: 10px 0;
+  text-align: center;
+}
+.blur-frame img {
+  max-width: 100%;
+  max-height: 360px;
+  display: block;
+  margin: 0 auto;
+  transition: filter 0.6s ease;
+}
+.blur-frame img.blurred { filter: blur(24px) brightness(0.85); transform: scale(1.08); }
+
+/* Pet & Plant Nursery Stage */
+.nursery-stage {
+  background: linear-gradient(180deg, #eef7f1 0%, #d8eee0 100%);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 20px 14px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.speech-bubble {
+  display: inline-block;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 8px 16px;
+  font-weight: 600;
+  color: var(--green-dark);
+  margin-bottom: 12px;
+}
+
+/* Dual Polaroid */
+.dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dual-slot {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+.dual-slot img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 6px; }
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 6px 12px;
+  z-index: 40;
+}
+.nav-tab {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 12px;
+}
+.nav-tab.active { background: var(--bg); color: var(--green); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.hidden { display: none !important; }
+
+@media (max-width: 560px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}

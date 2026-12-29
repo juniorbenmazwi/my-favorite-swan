@@ -1,0 +1,9 @@
+{
+  "name": "Our Private Space",
+  "short_name": "Our Space",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d1b14",
+  "theme_color": "#1e6b43",
+  "icons": []
+}
