@@ -34,6 +34,7 @@
     .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-size: 1.15rem; font-weight: 750; letter-spacing: -.04em; }
     .brand-mark { width: 35px; height: 35px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: var(--green); font-size: 1.1rem; }
     .nav { display: flex; gap: 7px; align-items: center; }
+    .nav[hidden] { display: none; }
     .nav-button { border: 0; border-radius: 999px; padding: 10px 15px; background: transparent; color: var(--muted); font-size: .88rem; cursor: pointer; }
     .nav-button:hover, .nav-button.active { color: var(--ink); background: #e9e7e0; }
     .couple-chip { display: flex; align-items: center; gap: 9px; font-size: .85rem; font-weight: 650; }
@@ -123,6 +124,19 @@
     .choice-card { min-height: 100px; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: #fff; cursor: pointer; font-weight: 650; line-height: 1.4; }
     .choice-card:hover, .choice-card.selected { border-color: #859b88; background: #eef3ec; }
     .date-idea { margin: 18px 0; padding: 22px; border-radius: 14px; background: var(--peach); font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; line-height: 1.45; }
+    .game-note { margin: 0 0 15px; padding: 12px 14px; border-radius: 11px; background: #f0eee8; color: var(--muted); font-size: .79rem; line-height: 1.5; }
+    .field textarea { width: 100%; min-height: 76px; resize: vertical; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: .88rem; }
+    .photo-fields { display: grid; gap: 12px; margin-top: 15px; }
+    .photo-uploader { display: block; padding: 15px; border: 1px dashed #aab8aa; border-radius: 12px; background: #f7f8f4; color: var(--green-dark); font-size: .84rem; font-weight: 700; cursor: pointer; }
+    .photo-uploader input { display: block; width: 100%; margin-top: 9px; color: var(--muted); font-size: .75rem; }
+    .photo-preview { margin-top: 15px; overflow: hidden; border-radius: 12px; background: #e7e5df; }
+    .photo-preview img { display: block; width: 100%; max-height: 250px; object-fit: contain; transition: filter .35s ease; }
+    .photo-preview.blurred img { filter: blur(18px); transform: scale(1.05); }
+    .photo-round-stage { margin-top: 14px; }
+    .photo-guess { padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: #f7f6f2; font-size: .83rem; line-height: 1.6; overflow-wrap: anywhere; }
+    .photo-guess strong { display: block; margin-bottom: 5px; }
+    .consent-row { display: flex; align-items: flex-start; gap: 9px; margin: 14px 0 4px; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+    .consent-row input { margin-top: 3px; accent-color: var(--green); }
     .toast { position: fixed; right: 20px; bottom: 20px; z-index: 5; max-width: calc(100% - 40px); padding: 13px 17px; border-radius: 12px; background: #344c3a; color: #fff; box-shadow: var(--shadow); font-size: .85rem; animation: toast-in .22s ease-out; }
     .toast[hidden] { display: none; }
     @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -178,9 +192,9 @@
         <span>closer</span>
       </a>
       <nav class="nav" aria-label="Main navigation">
-        <button class="nav-button active" type="button" data-view="todayView">Today</button>
-        <button class="nav-button" type="button" data-view="gamesView">Games</button>
-        <button class="nav-button" type="button" data-view="spaceView">Our space</button>
+        <button class="nav-button active" type="button" data-view="todayView" disabled>Today</button>
+        <button class="nav-button" type="button" data-view="gamesView" disabled>Games</button>
+        <button class="nav-button" type="button" data-view="spaceView" disabled>Our space</button>
       </nav>
       <div class="couple-chip" aria-label="Couple profile">
         <div class="avatar-pair" aria-hidden="true"><span class="avatar" id="avatarOne">Y</span><span class="avatar" id="avatarTwo">J</span></div>
@@ -189,6 +203,43 @@
     </header>
 
     <main>
+      <section class="view" id="connectionView">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow">Your shared little space</div>
+            <h1>Start together, wherever you are.</h1>
+            <p>Create a couple space and invite your person with a code.</p>
+          </div>
+        </div>
+        <div class="space-card" id="connectionCard">
+          <h2 id="connectionHeading">Connect your couple space</h2>
+          <p id="connectionDescription">One of you creates a space. The other joins with its invite code.</p>
+          <p class="game-note" id="connectionError" role="status" hidden></p>
+          <form id="supabaseConfigForm" hidden>
+            <p class="game-note">Connect your own Supabase project. The anon/publishable key is intended for browser use; never enter a service-role key.</p>
+            <div class="photo-fields">
+              <div class="field"><label for="supabaseProjectUrl">Supabase project URL</label><input id="supabaseProjectUrl" type="url" autocomplete="url" placeholder="https://your-project.supabase.co" required></div>
+              <div class="field"><label for="supabasePublicKey">Public anon / publishable key</label><input id="supabasePublicKey" type="text" autocomplete="off" placeholder="sb_publishable_… or legacy anon key" required></div>
+            </div>
+            <button class="button-dark" type="submit">Save connection on this device</button>
+          </form>
+          <div class="name-fields" id="connectionForms">
+            <form class="field" id="createCoupleForm">
+              <label for="createName">Create a new space</label>
+              <input id="createName" maxlength="24" autocomplete="given-name" placeholder="Your name" required>
+              <button class="button-dark" type="submit">Create space &amp; get a code</button>
+            </form>
+            <form class="field" id="joinCoupleForm">
+              <label for="joinName">Join your partner</label>
+              <input id="joinName" maxlength="24" autocomplete="given-name" placeholder="Your name" required>
+              <input id="joinCode" maxlength="12" autocomplete="off" placeholder="12-character invite code" required>
+              <button class="button-soft" type="submit">Join their space</button>
+            </form>
+          </div>
+          <p class="local-note" id="configNotice">First, configure the app with your Supabase project URL and public anon key, then run the included database setup SQL. Only use the public anon/publishable key—never a service-role key.</p>
+        </div>
+      </section>
+
       <section class="view" id="todayView">
         <div class="welcome">
           <div>
@@ -225,8 +276,8 @@
             <button class="text-button" type="button" data-go-games>See all games <span aria-hidden="true">→</span></button>
           </div>
           <div class="game-grid">
-            <button class="game-card" type="button" data-game="quiz"><span class="game-emoji" aria-hidden="true">🧠</span><span class="game-time">5 min</span><h3>Do you know me?</h3><p>Take turns guessing the little things your person loves.</p></button>
-            <button class="game-card" type="button" data-game="either"><span class="game-emoji" aria-hidden="true">🌓</span><span class="game-time">2 min</span><h3>This or that</h3><p>Make a pick, then see if you’re on the same wavelength.</p></button>
+            <button class="game-card" type="button" data-game="quiz"><span class="game-emoji" aria-hidden="true">🧠</span><span class="game-time">5 min</span><h3>Couples trivia</h3><p>Take turns guessing the little things your person loves.</p></button>
+            <button class="game-card" type="button" data-game="either"><span class="game-emoji" aria-hidden="true">🌓</span><span class="game-time">2 min</span><h3>Would you rather?</h3><p>Take turns choosing and see if you match.</p></button>
             <button class="game-card" type="button" data-game="date"><span class="game-emoji" aria-hidden="true">✨</span><span class="game-time">Tonight</span><h3>Make a tiny date</h3><p>Get a simple idea for your next video-call date.</p></button>
           </div>
         </section>
@@ -240,24 +291,45 @@
       <section class="view games-view" id="gamesView" hidden>
         <div class="welcome"><div><div class="eyebrow">Made for two time zones</div><h1>Choose a little game</h1><p class="games-intro">No scoreboards to beat. Just more things to know about each other.</p></div></div>
         <div class="game-grid">
-          <button class="game-card" type="button" data-game="quiz"><span class="game-emoji" aria-hidden="true">🧠</span><span class="game-time">5 min</span><h3>Do you know me?</h3><p>Three playful guesses about your favorite person.</p></button>
-          <button class="game-card" type="button" data-game="either"><span class="game-emoji" aria-hidden="true">🌓</span><span class="game-time">2 min</span><h3>This or that</h3><p>Pick your favorite and compare answers on your next call.</p></button>
+          <button class="game-card" type="button" data-game="quiz"><span class="game-emoji" aria-hidden="true">🧠</span><span class="game-time">5 min</span><h3>Couples trivia</h3><p>Three playful guesses about your favorite person.</p></button>
+          <button class="game-card" type="button" data-game="either"><span class="game-emoji" aria-hidden="true">🌓</span><span class="game-time">2 min</span><h3>Would you rather?</h3><p>Take turns choosing and see if you match.</p></button>
           <button class="game-card" type="button" data-game="date"><span class="game-emoji" aria-hidden="true">✨</span><span class="game-time">Tonight</span><h3>Make a tiny date</h3><p>Turn “what should we do?” into a plan you can actually do.</p></button>
+          <button class="game-card" type="button" data-game="truth"><span class="game-emoji" aria-hidden="true">🌶️</span><span class="game-time">18+</span><h3>Truth or dare</h3><p>Flirty, grown-up prompts. Skip anything that doesn’t feel right.</p></button>
+          <button class="game-card" type="button" data-game="picture"><span class="game-emoji" aria-hidden="true">🖼️</span><span class="game-time">2 players</span><h3>Guess the picture</h3><p>Share a blurry memory and see if your person recognizes it.</p></button>
         </div>
       </section>
 
       <section class="view" id="spaceView" hidden>
-        <div class="welcome"><div><div class="eyebrow">Just the two of you</div><h1>Your little space</h1><p>Make this demo feel a bit more like yours.</p></div></div>
-        <form class="space-card" id="namesForm">
-          <h2>Who’s playing?</h2>
-          <p>Names are saved only in this browser in this prototype.</p>
+        <div class="welcome"><div><div class="eyebrow">Just the two of you</div><h1>Your little space</h1><p id="roomWelcome">Waiting for your person to join.</p></div></div>
+        <div class="space-card">
+          <h2>Your invite code</h2>
+          <p>Share this code with your partner so they can join your private couple space.</p>
+          <div class="question" id="roomInviteCode">Connecting…</div>
+          <div class="game-feedback" id="roomStatus" aria-live="polite"></div>
+          <div class="answers" id="roomMembers"></div>
+        </div>
+        <form class="space-card" id="namesForm" style="margin-top: 18px">
+          <h2>Our names</h2>
+          <p>Names are shared with your partner in this couple space.</p>
           <div class="name-fields">
-            <div class="field"><label for="nameOne">Your name</label><input id="nameOne" maxlength="24" autocomplete="given-name" placeholder="Your name"></div>
-            <div class="field"><label for="nameTwo">Your person’s name</label><input id="nameTwo" maxlength="24" autocomplete="off" placeholder="Their name"></div>
+            <div class="field"><label for="nameOne">Your name</label><input id="nameOne" maxlength="24" autocomplete="given-name" placeholder="Your name" required></div>
+            <div class="field"><label for="nameTwo">Your person’s name</label><input id="nameTwo" maxlength="24" autocomplete="off" placeholder="Waiting for them to join" readonly></div>
           </div>
           <button class="button-dark" type="submit">Save our names</button>
         </form>
-        <p class="local-note">This is an early, single-device demo: game rounds and names stay in this browser and aren’t shared with your partner yet. Partner invites, synced answers, private accounts, and paid game packs would come with a secure backend.</p>
+        <section class="space-card" style="margin-top: 18px" aria-labelledby="triviaBuilderTitle">
+          <h2 id="triviaBuilderTitle">Write your own couples trivia</h2>
+          <p>Each of you can add questions about yourselves. Your answer stays private; your partner sees the question and tries to guess.</p>
+          <form id="triviaQuestionForm">
+            <div class="photo-fields">
+              <div class="field"><label for="triviaPrompt">Your question</label><input id="triviaPrompt" maxlength="200" placeholder="What is my dream weekend away?" required></div>
+              <div class="field"><label for="triviaAnswer">Your answer (only you can see it)</label><input id="triviaAnswer" maxlength="300" placeholder="A cabin by the lake" required></div>
+            </div>
+            <button class="button-dark" type="submit">Add question</button>
+          </form>
+          <div class="answers" id="triviaQuestionList" aria-live="polite"></div>
+        </section>
+        <p class="local-note">Names and questions sync through your Supabase project. Trivia answers are restricted so only the person who wrote each question can read them.</p>
       </section>
 
       <footer><span>Made for the miles between you. 💚</span><span>Closer is a playful prototype, not relationship advice.</span></footer>
@@ -280,29 +352,46 @@
   <script>
     (() => {
       const STORAGE_KEY = "closer-demo-v1";
-      const quizQuestions = [
-        {
-          question: "After a long day, what sounds most like their kind of reset?",
-          options: ["A quiet night in with a comfort show", "A spontaneous night out", "A big workout", "A deep-clean of the whole place"],
-          answer: 0
-        },
-        {
-          question: "What would make a video-call date feel extra special?",
-          options: ["Planning every minute", "Eating the same meal together", "Watching separate shows", "Talking only about errands"],
-          answer: 1
-        },
-        {
-          question: "Which little gesture is most likely to make them feel remembered?",
-          options: ["A voice note out of nowhere", "A long list of chores", "A surprise work meeting", "A new app notification"],
-          answer: 0
+      const AUTH_STORAGE_KEY = "closer-supabase-session-v1";
+      const CONFIG_STORAGE_KEY = "closer-supabase-config-v1";
+      const SUPABASE_CONFIG = (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(CONFIG_STORAGE_KEY) || "{}");
+          return {
+            url: typeof saved.url === "string" ? saved.url : "",
+            anonKey: typeof saved.anonKey === "string" ? saved.anonKey : ""
+          };
+        } catch {
+          return { url: "", anonKey: "" };
         }
-      ];
+      })();
       const eitherQuestions = [
-        ["Sunrise call", "Late-night call"],
-        ["Plan every detail", "See where the day goes"],
-        ["Cook the same recipe", "Order each other a surprise"],
-        ["Voice notes all day", "One long call at night"],
-        ["Beach weekend", "Cabin in the woods"]
+        ["Spend a weekend at the beach", "Spend a weekend in a cozy cabin"],
+        ["Have a sunrise call", "Stay up for a late-night call"],
+        ["Cook the same recipe together", "Order each other a surprise meal"],
+        ["Trade voice notes all day", "Have one long call at night"],
+        ["Plan every detail of a date", "See where the day takes you"],
+        ["Revisit your first date", "Plan a date neither of you has tried"],
+        ["Get matching little gifts", "Write each other a heartfelt letter"],
+        ["Explore a new city together", "Relax at home with all your favorites"],
+        ["Take a million photos", "Keep your favorite moments just between you"],
+        ["Pick the movie together", "Let your partner surprise you"]
+      ];
+      const truthPrompts = [
+        "What is something your partner does that makes you feel especially wanted?",
+        "Which kiss or affectionate moment with them do you replay in your mind?",
+        "What kind of date night makes you feel closest and most desired?",
+        "What compliment from your partner would make you blush every time?",
+        "What is one romantic thing you have wanted to ask them to try together?",
+        "When have you felt the strongest spark between the two of you?"
+      ];
+      const darePrompts = [
+        "Send a short voice note telling them one thing you find irresistible about them.",
+        "Hold eye contact on your next video call for 20 seconds, then share what you were thinking.",
+        "Describe the kiss you would give them if they were beside you right now—keep it as sweet or as spicy as you both like.",
+        "Give them a flirty compliment you have never said out loud before.",
+        "Recreate the look you gave them when you first realized you were attracted to them.",
+        "Plan a private, romantic date for the next time you are together and pitch it in your most charming voice."
       ];
       const dateIdeas = [
         "Pick a recipe you’ve never tried, video call while you cook, then rate each other’s plating.",
@@ -322,14 +411,118 @@
       ];
 
       let state = loadState();
+      let authSession = null;
+      let roomMembers = [];
+      let triviaQuestions = [];
+      let questionAnswers = {};
+      let syncTimer = null;
+      let syncBusy = false;
+      let roomReady = false;
       let questionIndex = 0;
-      let score = 0;
+      let roundQuestions = [];
+      let pictureUrl = "";
       let answered = false;
       let toastTimer;
       const dialog = document.getElementById("gameDialog");
       const content = document.getElementById("gameContent");
       const feedback = document.getElementById("gameFeedback");
       const actions = document.getElementById("dialogActions");
+      const supabaseUrl = SUPABASE_CONFIG.url.trim().replace(/\/+$/, "");
+      const supabaseAnonKey = SUPABASE_CONFIG.anonKey.trim();
+
+      function setConnectionMessage(message) {
+        const element = document.getElementById("connectionError");
+        element.textContent = message;
+        element.hidden = !message;
+      }
+
+      function showRoomShell() {
+        document.querySelector(".nav").hidden = false;
+        document.getElementById("connectionView").hidden = true;
+        document.getElementById("spaceView").hidden = false;
+        document.getElementById("todayView").hidden = true;
+        document.getElementById("gamesView").hidden = true;
+        document.querySelectorAll(".nav-button").forEach((button) => {
+          const active = button.dataset.view === "spaceView";
+          button.classList.toggle("active", active);
+          if (active) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        });
+      }
+
+      function saveAuthSession(session) {
+        authSession = session;
+        try {
+          if (session) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
+          else localStorage.removeItem(AUTH_STORAGE_KEY);
+        } catch {
+          showToast("Couldn’t save your sign-in on this device.");
+        }
+      }
+
+      function readAuthSession() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || "null");
+          return saved
+            && typeof saved.access_token === "string"
+            && typeof saved.refresh_token === "string"
+            && saved.user
+            && typeof saved.user.id === "string"
+            ? saved
+            : null;
+        } catch {
+          return null;
+        }
+      }
+
+      async function rawSupabaseRequest(path, { method = "GET", body, token, prefer } = {}) {
+        const headers = { apikey: supabaseAnonKey };
+        if (token) headers.Authorization = "Bearer " + token;
+        if (body !== undefined) headers["Content-Type"] = "application/json";
+        if (prefer) headers.Prefer = prefer;
+        const response = await fetch(supabaseUrl + path, {
+          method,
+          headers,
+          body: body === undefined ? undefined : JSON.stringify(body)
+        });
+        const text = await response.text();
+        let result = null;
+        if (text) {
+          try { result = JSON.parse(text); }
+          catch { result = text; }
+        }
+        if (!response.ok) {
+          const message = result && typeof result === "object" ? result.message || result.msg || result.error_description || result.error : result;
+          throw new Error(typeof message === "string" ? message : "Supabase request failed (" + response.status + ")");
+        }
+        return result;
+      }
+
+      async function ensureAuthSession() {
+        if (!authSession) authSession = readAuthSession();
+        if (authSession && Number(authSession.expires_at || 0) > Math.floor(Date.now() / 1000) + 60) return authSession;
+        if (authSession && authSession.refresh_token) {
+          const refreshed = await rawSupabaseRequest("/auth/v1/token?grant_type=refresh_token", {
+            method: "POST",
+            body: { refresh_token: authSession.refresh_token }
+          });
+          refreshed.expires_at = Math.floor(Date.now() / 1000) + Number(refreshed.expires_in || 3600);
+          saveAuthSession(refreshed);
+          return authSession;
+        }
+        const created = await rawSupabaseRequest("/auth/v1/signup", { method: "POST", body: {} });
+        if (!created || !created.access_token || !created.user || !created.refresh_token) {
+          throw new Error("Supabase anonymous sign-in did not return a session. Enable anonymous sign-ins in Supabase Auth.");
+        }
+        created.expires_at = Math.floor(Date.now() / 1000) + Number(created.expires_in || 3600);
+        saveAuthSession(created);
+        return authSession;
+      }
+
+      async function supabaseRequest(path, options = {}) {
+        const session = await ensureAuthSession();
+        return rawSupabaseRequest(path, { ...options, token: session.access_token });
+      }
 
       function loadState() {
         try {
@@ -337,12 +530,14 @@
           return {
             nameOne: typeof saved.nameOne === "string" ? saved.nameOne : "",
             nameTwo: typeof saved.nameTwo === "string" ? saved.nameTwo : "",
+            coupleId: typeof saved.coupleId === "string" ? saved.coupleId : "",
+            inviteCode: typeof saved.inviteCode === "string" ? saved.inviteCode : "",
             gamesPlayed: Number.isInteger(saved.gamesPlayed) && saved.gamesPlayed >= 0 ? saved.gamesPlayed : 0,
             streak: Number.isInteger(saved.streak) && saved.streak >= 0 ? saved.streak : 0,
             lastPlayed: typeof saved.lastPlayed === "string" ? saved.lastPlayed : ""
           };
         } catch {
-          return { nameOne: "", nameTwo: "", gamesPlayed: 0, streak: 0, lastPlayed: "" };
+          return { nameOne: "", nameTwo: "", coupleId: "", inviteCode: "", gamesPlayed: 0, streak: 0, lastPlayed: "" };
         }
       }
 
@@ -360,14 +555,18 @@
 
       function renderProfile() {
         const one = state.nameOne.trim() || "You";
-        const two = state.nameTwo.trim() || "Jamie";
+        const two = state.nameTwo.trim() || "Your person";
         document.getElementById("coupleNames").textContent = one + " & " + two;
         document.getElementById("avatarOne").textContent = initials(state.nameOne, "Y");
-        document.getElementById("avatarTwo").textContent = initials(state.nameTwo, "J");
+        document.getElementById("avatarTwo").textContent = initials(state.nameTwo, "P");
         document.getElementById("streakValue").textContent = state.streak + (state.streak === 1 ? " day" : " days");
         document.getElementById("gamesValue").textContent = state.gamesPlayed + (state.gamesPlayed === 1 ? " round" : " rounds");
-        document.getElementById("nameOne").value = state.nameOne;
-        document.getElementById("nameTwo").value = state.nameTwo;
+        const currentMember = roomMembers.find((member) => member.user_id === (authSession && authSession.user.id));
+        const partner = roomMembers.find((member) => member.user_id !== (authSession && authSession.user.id));
+        const ownNameField = document.getElementById("nameOne");
+        const partnerNameField = document.getElementById("nameTwo");
+        if (document.activeElement !== ownNameField) ownNameField.value = currentMember ? currentMember.display_name : state.nameOne;
+        if (document.activeElement !== partnerNameField) partnerNameField.value = partner ? partner.display_name : "";
       }
 
       function showToast(message) {
@@ -396,6 +595,241 @@
         return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
       }
 
+      async function initializeApp() {
+        const nav = document.querySelector(".nav");
+        if (!supabaseUrl || !supabaseAnonKey) {
+          nav.hidden = true;
+          document.getElementById("todayView").hidden = true;
+          document.getElementById("gamesView").hidden = true;
+          document.getElementById("spaceView").hidden = true;
+          document.getElementById("configNotice").hidden = false;
+          document.getElementById("supabaseConfigForm").hidden = false;
+          document.getElementById("connectionForms").hidden = true;
+          document.getElementById("connectionDescription").textContent = "Connect this app to Supabase before creating an invite code.";
+          return;
+        }
+
+        document.getElementById("configNotice").hidden = true;
+        document.getElementById("supabaseConfigForm").hidden = true;
+        document.getElementById("connectionForms").hidden = false;
+        nav.hidden = !state.coupleId;
+        try {
+          await ensureAuthSession();
+          if (!state.coupleId) await recoverRoom();
+          if (state.coupleId) {
+            showRoomShell();
+            document.getElementById("roomInviteCode").textContent = state.inviteCode || "Loading…";
+            try {
+              await refreshRoomData();
+            } catch (error) {
+              showRoomSyncError(error);
+            }
+            if (!syncTimer) syncTimer = setInterval(() => { refreshRoomData().catch(showRoomSyncError); }, 4000);
+          }
+        } catch (error) {
+          setConnectionMessage("Couldn’t connect to Supabase: " + error.message);
+          if (supabaseUrl && supabaseAnonKey) {
+            nav.hidden = true;
+            document.getElementById("supabaseConfigForm").hidden = false;
+            document.getElementById("configNotice").hidden = false;
+            document.getElementById("connectionForms").hidden = true;
+            document.getElementById("supabaseProjectUrl").value = SUPABASE_CONFIG.url;
+            document.getElementById("supabasePublicKey").value = SUPABASE_CONFIG.anonKey;
+          }
+        }
+      }
+
+      async function recoverRoom() {
+        const membership = await supabaseRequest("/rest/v1/couple_members?select=couple_id,display_name,slot&user_id=eq." + encodeURIComponent(authSession.user.id));
+        if (!Array.isArray(membership) || !membership.length) return;
+        const room = await supabaseRequest("/rest/v1/couple_spaces?select=id,invite_code&id=eq." + encodeURIComponent(membership[0].couple_id));
+        if (!Array.isArray(room) || !room.length) return;
+        state.coupleId = room[0].id;
+        state.inviteCode = room[0].invite_code;
+        saveState();
+      }
+
+      async function createCouple(displayName) {
+        const result = await supabaseRequest("/rest/v1/rpc/create_couple_space", {
+          method: "POST",
+          body: { p_display_name: displayName }
+        });
+        await connectToRoom(result);
+      }
+
+      async function joinCouple(inviteCode, displayName) {
+        const result = await supabaseRequest("/rest/v1/rpc/join_couple_space", {
+          method: "POST",
+          body: { p_invite_code: inviteCode, p_display_name: displayName }
+        });
+        await connectToRoom(result);
+      }
+
+      async function connectToRoom(room) {
+        if (!room || typeof room.couple_id !== "string" || typeof room.invite_code !== "string") {
+          throw new Error("The server returned an invalid couple space.");
+        }
+        state.coupleId = room.couple_id;
+        state.inviteCode = room.invite_code;
+        saveState();
+        showRoomShell();
+        document.getElementById("roomInviteCode").textContent = state.inviteCode;
+        document.getElementById("roomStatus").textContent = "Connecting to your shared space…";
+        setConnectionMessage("");
+        if (!syncTimer) syncTimer = setInterval(() => { refreshRoomData().catch(showRoomSyncError); }, 4000);
+        try {
+          await refreshRoomData();
+        } catch (error) {
+          showRoomSyncError(error);
+        }
+      }
+
+      async function refreshRoomData() {
+        if (!state.coupleId || syncBusy) return;
+        syncBusy = true;
+        try {
+          const roomId = encodeURIComponent(state.coupleId);
+          const currentUserId = encodeURIComponent(authSession.user.id);
+          const [members, questions, answers] = await Promise.all([
+            supabaseRequest("/rest/v1/couple_members?select=user_id,display_name,slot&couple_id=eq." + roomId + "&order=slot.asc"),
+            supabaseRequest("/rest/v1/couple_questions?select=id,couple_id,author_id,prompt,created_at&couple_id=eq." + roomId + "&order=created_at.asc"),
+            supabaseRequest("/rest/v1/couple_question_answers?select=question_id,answer&author_id=eq." + currentUserId)
+          ]);
+          if (!Array.isArray(members) || !members.some((member) => member.user_id === authSession.user.id)) {
+            throw new Error("This sign-in is no longer a member of that couple space. Rejoin using a new invite code.");
+          }
+          roomMembers = members;
+          triviaQuestions = Array.isArray(questions) ? questions : [];
+          questionAnswers = {};
+          if (Array.isArray(answers)) answers.forEach((item) => { questionAnswers[item.question_id] = item.answer; });
+          state.nameOne = (members.find((member) => member.slot === 1) || {}).display_name || "";
+          state.nameTwo = (members.find((member) => member.slot === 2) || {}).display_name || "";
+          roomReady = members.length === 2;
+          saveState();
+          renderProfile();
+          renderRoom();
+        } finally {
+          syncBusy = false;
+        }
+      }
+
+      function showRoomSyncError(error) {
+        const status = document.getElementById("roomStatus");
+        status.textContent = "Sync paused: " + error.message + " — retrying…";
+      }
+
+      function renderRoom() {
+        const ownMember = roomMembers.find((member) => member.user_id === authSession.user.id);
+        const partner = roomMembers.find((member) => member.user_id !== authSession.user.id);
+        const welcome = document.getElementById("roomWelcome");
+        const status = document.getElementById("roomStatus");
+        document.getElementById("roomInviteCode").textContent = state.inviteCode || "Invite code unavailable";
+        welcome.textContent = roomReady
+          ? "You’re connected. Add personal questions, then pick a game together."
+          : "Your space is ready. Share the code and wait for your person to join.";
+        status.textContent = roomReady
+          ? "Both players are here. Games are unlocked."
+          : "Waiting for player 2 to join. This page checks for updates every few seconds.";
+
+        const memberList = document.getElementById("roomMembers");
+        memberList.replaceChildren();
+        roomMembers.forEach((member) => {
+          const item = document.createElement("div");
+          item.className = "answer-button";
+          item.textContent = member.display_name + (member.user_id === authSession.user.id ? " · you" : " · your person");
+          memberList.append(item);
+        });
+        if (!roomMembers.length) {
+          const waiting = document.createElement("div");
+          waiting.className = "game-note";
+          waiting.textContent = "Loading your couple space…";
+          memberList.append(waiting);
+        }
+
+        const ownNameField = document.getElementById("nameOne");
+        const partnerNameField = document.getElementById("nameTwo");
+        if (document.activeElement !== ownNameField) ownNameField.value = ownMember ? ownMember.display_name : "";
+        if (document.activeElement !== partnerNameField) partnerNameField.value = partner ? partner.display_name : "";
+        document.querySelectorAll(".nav-button").forEach((button) => {
+          button.disabled = !roomReady && button.dataset.view !== "spaceView";
+        });
+        if (!document.getElementById("spaceView").hidden) {
+          document.querySelectorAll(".nav-button").forEach((button) => {
+            const active = button.dataset.view === "spaceView";
+            button.classList.toggle("active", active);
+            if (active) button.setAttribute("aria-current", "page");
+            else button.removeAttribute("aria-current");
+          });
+        }
+        renderTriviaQuestions();
+      }
+
+      function renderTriviaQuestions() {
+        const list = document.getElementById("triviaQuestionList");
+        list.replaceChildren();
+        if (!triviaQuestions.length) {
+          const empty = document.createElement("p");
+          empty.className = "game-note";
+          empty.textContent = "No questions yet. Add one about yourself so your partner can guess.";
+          list.append(empty);
+          return;
+        }
+
+        triviaQuestions.forEach((question) => {
+          const item = document.createElement("div");
+          item.className = "photo-guess";
+          const prompt = document.createElement("strong");
+          const author = roomMembers.find((member) => member.user_id === question.author_id);
+          prompt.textContent = (author ? author.display_name : "A partner") + " asks: " + question.prompt;
+          item.append(prompt);
+          const answer = questionAnswers[question.id];
+          const detail = document.createElement("div");
+          detail.textContent = answer
+            ? "Your private answer: " + answer
+            : question.author_id === authSession.user.id
+              ? "Your answer is private and saved."
+              : "Take a guess, then ask them to reveal the answer.";
+          item.append(detail);
+          if (question.author_id === authSession.user.id) {
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "text-button";
+            remove.textContent = "Remove question";
+            remove.addEventListener("click", async () => {
+              remove.disabled = true;
+              try {
+                await supabaseRequest("/rest/v1/couple_questions?id=eq." + encodeURIComponent(question.id) + "&author_id=eq." + encodeURIComponent(authSession.user.id), { method: "DELETE" });
+                await refreshRoomData();
+              } catch (error) {
+                remove.disabled = false;
+                showToast("Couldn’t remove that question: " + error.message);
+              }
+            });
+            item.append(remove);
+          }
+          list.append(item);
+        });
+      }
+
+      async function addTriviaQuestion(prompt, answer) {
+        const created = await supabaseRequest("/rest/v1/couple_questions?select=id", {
+          method: "POST",
+          body: { couple_id: state.coupleId, author_id: authSession.user.id, prompt },
+          prefer: "return=representation"
+        });
+        if (!Array.isArray(created) || !created[0] || !created[0].id) throw new Error("The question was not saved.");
+        try {
+          await supabaseRequest("/rest/v1/couple_question_answers", {
+            method: "POST",
+            body: { question_id: created[0].id, author_id: authSession.user.id, answer }
+          });
+        } catch (error) {
+          await supabaseRequest("/rest/v1/couple_questions?id=eq." + encodeURIComponent(created[0].id) + "&author_id=eq." + encodeURIComponent(authSession.user.id), { method: "DELETE" });
+          throw error;
+        }
+        await refreshRoomData();
+      }
+
       function setDialog(title, eyebrow, description) {
         document.getElementById("dialogTitle").textContent = title;
         document.getElementById("dialogEyebrow").textContent = eyebrow;
@@ -414,20 +848,42 @@
         actions.append(button);
       }
 
+      function shuffle(items) {
+        const shuffled = items.slice();
+        for (let index = shuffled.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+        }
+        return shuffled;
+      }
+
       function startQuiz() {
+        const partnerQuestions = triviaQuestions.filter((question) => question.author_id !== authSession.user.id);
+        if (!partnerQuestions.length) {
+          setDialog("Write your own trivia first", "Couples trivia", "Your partner’s questions will appear here once they add a few to your shared space.");
+          const note = document.createElement("p");
+          note.className = "game-note";
+          note.textContent = "Each partner writes a question and a private answer. Then take turns guessing—the answer stays visible only to its author.";
+          content.append(note);
+          actionButton("Go to our questions", () => {
+            dialog.close();
+            showView("spaceView");
+          });
+          return;
+        }
         questionIndex = 0;
-        score = 0;
+        roundQuestions = shuffle(partnerQuestions).slice(0, 3);
         answered = false;
         renderQuizQuestion();
       }
 
       function renderQuizQuestion() {
-        if (questionIndex >= quizQuestions.length) {
+        if (questionIndex >= roundQuestions.length) {
           recordPlay();
-          setDialog("That’s a little closer.", "Round complete", "A few thoughtful guesses are a great excuse to keep the conversation going.");
+          setDialog("That’s a little closer.", "Couples trivia · round complete", "Ask your partner to reveal their private answers and compare notes.");
           const result = document.createElement("div");
           result.className = "question";
-          result.textContent = "You got " + score + " of " + quizQuestions.length + " right. Now ask your person what they would have picked.";
+          result.textContent = "You guessed " + roundQuestions.length + (roundQuestions.length === 1 ? " question" : " questions") + ". Your partner is the only one who can see the answers.";
           content.append(result);
           actionButton("Play again", startQuiz, "button-soft");
           actionButton("Done", () => dialog.close());
@@ -435,65 +891,266 @@
         }
 
         answered = false;
-        const current = quizQuestions[questionIndex];
-        setDialog("Do you know me?", "Question " + (questionIndex + 1) + " of " + quizQuestions.length, "Pick what you think your person would say.");
+        const current = roundQuestions[questionIndex];
+        const author = roomMembers.find((member) => member.user_id === current.author_id);
+        setDialog("Couples trivia", "Question " + (questionIndex + 1) + " of " + roundQuestions.length, "Guess " + (author ? author.display_name : "your partner") + "’s answer. The answer stays private until they share it.");
         const question = document.createElement("div");
         question.className = "question";
-        question.textContent = current.question;
-        const answerList = document.createElement("div");
-        answerList.className = "answers";
-        current.options.forEach((option, index) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "answer-button";
-          button.textContent = option;
-          button.addEventListener("click", () => {
-            if (answered) return;
-            answered = true;
-            const correct = index === current.answer;
-            if (correct) score += 1;
-            Array.from(answerList.children).forEach((answerButton, answerIndex) => {
-              answerButton.disabled = true;
-              if (answerIndex === current.answer) answerButton.classList.add("correct");
-              else if (answerIndex === index) answerButton.classList.add("incorrect");
-            });
-            feedback.textContent = correct ? "You know them well 💚" : "Their answer might surprise you. Ask them why they picked it!";
-            actionButton(questionIndex === quizQuestions.length - 1 ? "See how you did" : "Next question", () => {
-              questionIndex += 1;
-              renderQuizQuestion();
-            });
+        question.textContent = current.prompt;
+        const field = document.createElement("div");
+        field.className = "field";
+        field.style.marginTop = "14px";
+        const label = document.createElement("label");
+        label.textContent = "Your guess";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 200;
+        input.placeholder = "What do you think they’ll say?";
+        field.append(label, input);
+        content.append(question, field);
+        actionButton("Lock in my guess", () => {
+          if (answered) return;
+          const guess = input.value.trim();
+          if (!guess) {
+            feedback.textContent = "Write down your guess before continuing.";
+            return;
+          }
+          answered = true;
+          input.disabled = true;
+          feedback.textContent = "Your guess: “" + guess + "”. Ask " + (author ? author.display_name : "your partner") + " to reveal their answer.";
+          actionButton(questionIndex === roundQuestions.length - 1 ? "Finish round" : "Next question", () => {
+            questionIndex += 1;
+            renderQuizQuestion();
           });
-          answerList.append(button);
         });
-        content.append(question, answerList);
       }
 
       function startEither() {
-        setDialog("This or that", "Quick picks", "Choose one, then compare your answers together on your next call.");
         const pair = eitherQuestions[Math.floor(Math.random() * eitherQuestions.length)];
-        const choices = document.createElement("div");
-        choices.className = "choice-grid";
-        pair.forEach((choice) => {
+        const choices = [];
+        const playerOne = state.nameOne.trim() || "Person 1";
+        const playerTwo = state.nameTwo.trim() || "Person 2";
+
+        function renderPlayerChoice(playerIndex) {
+          const playerName = playerIndex === 0 ? playerOne : playerTwo;
+          setDialog("Would you rather?", "Quick picks", playerName + ", make your choice. Take turns without changing your answer.");
+          const question = document.createElement("div");
+          question.className = "question";
+          question.textContent = "Would you rather…";
+          const choiceList = document.createElement("div");
+          choiceList.className = "answers";
+          pair.forEach((choice, choiceIndex) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "answer-button";
+            button.textContent = choice;
+            button.addEventListener("click", () => {
+              choices[playerIndex] = choiceIndex;
+              if (playerIndex === 0) {
+                setDialog("Pass the phone", "Your pick is locked in", "Hand the device to " + playerTwo + " without revealing your choice.");
+                actionButton(playerTwo + " is ready", () => renderPlayerChoice(1));
+                return;
+              }
+
+              const matched = choices[0] === choices[1];
+              recordPlay();
+              setDialog(matched ? "Same wavelength 💚" : "Opposites make it fun", "Your answers", "Tell each other what made you choose.");
+              const result = document.createElement("div");
+              result.className = "question";
+              result.textContent = playerOne + " picked “" + pair[choices[0]] + "”. " + playerTwo + " picked “" + pair[choices[1]] + "”.";
+              content.append(result);
+              actionButton("Play again", startEither, "button-soft");
+              actionButton("Done", () => dialog.close());
+            });
+            choiceList.append(button);
+          });
+          content.append(question, choiceList);
+        }
+
+        renderPlayerChoice(0);
+      }
+
+      function startTruth() {
+        setDialog("Truth or dare", "Adults only · 18+", "A flirty, grown-up deck. Keep it playful, check in with each other, and skip anything that doesn’t feel comfortable.");
+        const note = document.createElement("p");
+        note.className = "game-note";
+        note.textContent = "Only continue if you are both adults. Either person can pass or stop at any time—no explanation needed.";
+        const label = document.createElement("label");
+        label.className = "consent-row";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        const labelText = document.createElement("span");
+        labelText.textContent = "We’re both 18 or older and happy to play.";
+        label.append(checkbox, labelText);
+        content.append(note, label);
+        actionButton("Continue", renderTruthChoice);
+        actions.lastElementChild.disabled = true;
+        checkbox.addEventListener("change", () => {
+          actions.lastElementChild.disabled = !checkbox.checked;
+        });
+      }
+
+      function renderTruthChoice() {
+        setDialog("Truth or dare?", "Choose your prompt", "Pick a side, then decide together whether to keep it sweet or turn up the flirt.");
+        const options = document.createElement("div");
+        options.className = "choice-grid";
+        ["💬 Truth", "🌶️ Dare"].forEach((choice, index) => {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "choice-card";
           button.textContent = choice;
-          button.addEventListener("click", () => {
-            choices.querySelectorAll("button").forEach((item) => item.classList.remove("selected"));
-            button.classList.add("selected");
-            feedback.textContent = "Your pick is saved for this round. Ask " + (state.nameTwo.trim() || "your person") + " to choose too.";
-            if (!actions.querySelector("[data-finish]")) {
-              actionButton("Done", () => {
-                recordPlay();
-                dialog.close();
-                showToast("A new thing to compare on your next call.");
-              });
-              actions.lastElementChild.dataset.finish = "true";
-            }
-          });
-          choices.append(button);
+          button.addEventListener("click", () => renderTruthPrompt(index === 0 ? truthPrompts : darePrompts, index === 0 ? "Truth" : "Dare"));
+          options.append(button);
         });
-        content.append(choices);
+        content.append(options);
+      }
+
+      function renderTruthPrompt(deck, kind) {
+        const prompt = deck[Math.floor(Math.random() * deck.length)];
+        setDialog(kind + " 🌶️", "Your prompt", "Take turns, keep it comfortable, and use the pass button whenever you like.");
+        const card = document.createElement("div");
+        card.className = "date-idea";
+        card.textContent = prompt;
+        content.append(card);
+        actionButton("Pass for another", () => renderTruthPrompt(deck, kind), "button-soft");
+        actionButton("We did it", () => {
+          recordPlay();
+          dialog.close();
+          showToast("Thanks for playing at your own pace 💚");
+        });
+      }
+
+      function picturePreview(blurred) {
+        const frame = document.createElement("div");
+        frame.className = "photo-preview" + (blurred ? " blurred" : "");
+        const image = document.createElement("img");
+        image.src = pictureUrl;
+        image.alt = blurred ? "Blurred memory photo" : "Uploaded memory photo";
+        frame.append(image);
+        return frame;
+      }
+
+      function startPicture() {
+        if (pictureUrl) URL.revokeObjectURL(pictureUrl);
+        pictureUrl = "";
+        renderPictureSetup();
+      }
+
+      function renderPictureSetup() {
+        setDialog("Guess the picture", "Person 1 · choose a memory", "Pick a photo of the two of you. It stays in this browser and will appear blurred for your partner.");
+        const note = document.createElement("p");
+        note.className = "game-note";
+        note.textContent = "For this prototype, pass one device between you. The image is not uploaded or saved; closing the round clears it.";
+        const label = document.createElement("label");
+        label.className = "photo-uploader";
+        label.textContent = "Choose a photo";
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/*";
+        input.setAttribute("aria-label", "Choose a photo of the two of you");
+        const preview = document.createElement("div");
+        label.append(input);
+        content.append(note, label, preview);
+        actionButton("Pass to " + (state.nameTwo.trim() || "Person 2"), renderPictureGuess);
+        const nextButton = actions.lastElementChild;
+        nextButton.disabled = true;
+
+        input.addEventListener("change", () => {
+          const file = input.files && input.files[0];
+          preview.replaceChildren();
+          if (!file) {
+            if (pictureUrl) URL.revokeObjectURL(pictureUrl);
+            pictureUrl = "";
+            nextButton.disabled = true;
+            return;
+          }
+          if (!file.type.startsWith("image/")) {
+            input.value = "";
+            feedback.textContent = "Choose an image file to start the round.";
+            nextButton.disabled = true;
+            return;
+          }
+          if (file.size > 8 * 1024 * 1024) {
+            input.value = "";
+            feedback.textContent = "That image is larger than 8 MB. Choose a smaller photo.";
+            nextButton.disabled = true;
+            return;
+          }
+          if (pictureUrl) URL.revokeObjectURL(pictureUrl);
+          pictureUrl = URL.createObjectURL(file);
+          preview.append(picturePreview(false));
+          feedback.textContent = "";
+          nextButton.disabled = false;
+        });
+      }
+
+      function renderPictureGuess() {
+        if (!pictureUrl) {
+          renderPictureSetup();
+          feedback.textContent = "Choose a photo before passing the device.";
+          return;
+        }
+        setDialog("Recognize this moment?", "Person 2 · your turn", "The photo is blurred. Guess where you were and describe what you remember.");
+        content.append(picturePreview(true));
+        const fields = document.createElement("div");
+        fields.className = "photo-fields";
+        const place = document.createElement("div");
+        place.className = "field";
+        const placeLabel = document.createElement("label");
+        placeLabel.textContent = "Where were you?";
+        const placeInput = document.createElement("input");
+        placeInput.type = "text";
+        placeInput.maxLength = 100;
+        placeInput.placeholder = "Name the place or occasion";
+        placeInput.autocomplete = "off";
+        place.append(placeLabel, placeInput);
+        const memory = document.createElement("div");
+        memory.className = "field";
+        const memoryLabel = document.createElement("label");
+        memoryLabel.textContent = "Describe what was happening";
+        const memoryInput = document.createElement("textarea");
+        memoryInput.maxLength = 300;
+        memoryInput.placeholder = "Share the details you remember…";
+        memory.append(memoryLabel, memoryInput);
+        fields.append(place, memory);
+        content.append(fields);
+        actionButton("Submit my guess", () => {
+          const placeGuess = placeInput.value.trim();
+          const memoryGuess = memoryInput.value.trim();
+          if (!placeGuess || !memoryGuess) {
+            feedback.textContent = "Add both where you were and a detail you remember.";
+            return;
+          }
+          renderPictureJudgement(placeGuess, memoryGuess);
+        });
+      }
+
+      function renderPictureJudgement(placeGuess, memoryGuess) {
+        setDialog("How close did they get?", "Person 1 · check the guess", "Read their memory, then decide together whether it matches the photo.");
+        content.append(picturePreview(true));
+        const guess = document.createElement("div");
+        guess.className = "photo-guess photo-round-stage";
+        const place = document.createElement("strong");
+        place.textContent = "Their place: " + placeGuess;
+        const memory = document.createElement("div");
+        memory.textContent = memoryGuess;
+        guess.append(place, memory);
+        content.append(guess);
+        const judge = (correct) => {
+          content.querySelector(".photo-preview").classList.remove("blurred");
+          recordPlay();
+          feedback.textContent = correct ? "They remembered it! 💚" : "Not quite this time—share the real story together.";
+          actions.replaceChildren();
+          actionButton("Play again", startPicture, "button-soft");
+          actionButton("Done", () => dialog.close());
+        };
+        actionButton("Correct", () => judge(true), "button-soft");
+        actionButton("Not quite", () => judge(false));
+      }
+
+      function clearPictureRound() {
+        if (pictureUrl) URL.revokeObjectURL(pictureUrl);
+        pictureUrl = "";
       }
 
       function startDate() {
@@ -513,11 +1170,17 @@
       function startGame(game) {
         if (game === "quiz") startQuiz();
         else if (game === "either") startEither();
+        else if (game === "truth") startTruth();
+        else if (game === "picture") startPicture();
         else startDate();
         if (!dialog.open) dialog.showModal();
       }
 
       function showView(id) {
+        if (!state.coupleId || (id !== "spaceView" && !roomReady)) {
+          showToast("Invite your partner first to unlock the games.");
+          return;
+        }
         document.querySelectorAll(".view").forEach((view) => { view.hidden = view.id !== id; });
         document.querySelectorAll(".nav-button").forEach((button) => {
           const active = button.dataset.view === id;
@@ -536,16 +1199,73 @@
       });
       document.querySelector("[data-go-games]").addEventListener("click", () => showView("gamesView"));
       document.getElementById("closeDialog").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("close", clearPictureRound);
       dialog.addEventListener("click", (event) => {
         if (event.target === dialog) dialog.close();
       });
       document.getElementById("namesForm").addEventListener("submit", (event) => {
         event.preventDefault();
-        state.nameOne = document.getElementById("nameOne").value.trim();
-        state.nameTwo = document.getElementById("nameTwo").value.trim();
-        saveState();
-        renderProfile();
-        showToast("Your names are saved on this device.");
+        const displayName = document.getElementById("nameOne").value.trim();
+        if (!displayName) return;
+        supabaseRequest("/rest/v1/couple_members?user_id=eq." + encodeURIComponent(authSession.user.id), {
+          method: "PATCH",
+          body: { display_name: displayName }
+        }).then(() => refreshRoomData()).then(() => showToast("Your name is shared with your partner.")).catch((error) => {
+          showToast("Couldn’t save your name: " + error.message);
+        });
+      });
+      document.getElementById("createCoupleForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const button = event.currentTarget.querySelector("button");
+        button.disabled = true;
+        createCouple(document.getElementById("createName").value.trim()).catch((error) => {
+          setConnectionMessage(error.message);
+        }).finally(() => { button.disabled = false; });
+      });
+      document.getElementById("joinCoupleForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const button = event.currentTarget.querySelector("button");
+        button.disabled = true;
+        const inviteCode = document.getElementById("joinCode").value.trim().toUpperCase();
+        joinCouple(inviteCode, document.getElementById("joinName").value.trim()).catch((error) => {
+          setConnectionMessage(error.message);
+        }).finally(() => { button.disabled = false; });
+      });
+      document.getElementById("supabaseConfigForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const url = document.getElementById("supabaseProjectUrl").value.trim().replace(/\/+$/, "");
+        const anonKey = document.getElementById("supabasePublicKey").value.trim();
+        try {
+          const parsed = new URL(url);
+          if (parsed.protocol !== "https:" && parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1") {
+            throw new Error("Use an HTTPS Supabase project URL.");
+          }
+          if (url !== supabaseUrl) {
+            saveAuthSession(null);
+            state.coupleId = "";
+            state.inviteCode = "";
+            saveState();
+          }
+          localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({ url, anonKey }));
+          window.location.reload();
+        } catch (error) {
+          setConnectionMessage(error.message || "Couldn’t save Supabase settings in this browser.");
+        }
+      });
+      document.getElementById("triviaQuestionForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = form.querySelector("button");
+        const prompt = document.getElementById("triviaPrompt").value.trim();
+        const answer = document.getElementById("triviaAnswer").value.trim();
+        if (!prompt || !answer) return;
+        button.disabled = true;
+        addTriviaQuestion(prompt, answer).then(() => {
+          form.reset();
+          showToast("Your question is in the shared trivia deck.");
+        }).catch((error) => {
+          showToast("Couldn’t save your question: " + error.message);
+        }).finally(() => { button.disabled = false; });
       });
       document.getElementById("newPrompt").addEventListener("click", () => {
         const current = document.getElementById("promptText").textContent;
@@ -554,7 +1274,9 @@
       });
 
       document.getElementById("todayDate").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+      document.getElementById("nameTwo").disabled = true;
       renderProfile();
+      initializeApp().catch((error) => setConnectionMessage(error.message));
     })();
   </script>
 </body>
