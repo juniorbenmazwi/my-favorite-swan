@@ -1,8 +1,9 @@
 // ============================================================
 // 1. PASTE YOUR SUPABASE CREDENTIALS HERE
 // ============================================================
-const SUPABASE_URL = "PASTE_YOUR_SUPABASE_URL_HERE";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_PUBLISHED_KEY_HERE";
+const SUPABASE_URL =
+" ";
+const SUPABASE_ANON_KEY = "sb_publishable_DcmU1cetC75AedytASZRgw_QBgl6fAO";
 
 // Optional (only needed later if you deploy the background Push Edge Function):
 const VAPID_PUBLIC_KEY = "";
